@@ -3,3 +3,8 @@ __pycache__
 XAMPP_Conection_test.py
 logs
 node_modules
+# Optional Durable Engine producer outbox
+.durable-engine/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm

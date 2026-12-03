@@ -11,6 +11,7 @@ project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(_
 appended_path = sys.path.append(project_root)
 from config.logging_config import LogConfigure
 from blockchain.state_tracker import PalletStateTracker
+from durable_attachment import publish as publish_durable
 
 
 class SimpleProductAgent:
@@ -91,6 +92,7 @@ class SimpleProductAgent:
         }
 
         try:
+            publish_durable(alert_data, "alert." + alert_type)
             self.state_tracker.update_pallet(
                 data['pallet_id'],
                 status="alert_sent",

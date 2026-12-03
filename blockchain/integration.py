@@ -8,6 +8,7 @@ import os
 import redis
 
 from config.logging_config import LogConfigure
+from durable_attachment import publish as publish_durable
 
 
 class BlockchainRecorder:
@@ -65,9 +66,6 @@ class BlockchainRecorder:
     # ---------------------------
     def _publish_feedback(self, pallet_id, tx_hash, event_type="blockchain_recorded"):
         """Publish feedback to Redis channel"""
-        if not self.redis_enabled or not self.redis_client:
-            return
-
         try:
             feedback = {
                 "type": event_type,
@@ -75,6 +73,9 @@ class BlockchainRecorder:
                 "tx_hash": tx_hash,
                 "timestamp": datetime.now().isoformat()
             }
+            publish_durable(feedback, event_type)
+            if not self.redis_enabled or not self.redis_client:
+                return
             self.redis_client.publish("events", json.dumps(feedback))
             self.logger.info(f"Published blockchain feedback for {pallet_id}")
         except Exception as e:

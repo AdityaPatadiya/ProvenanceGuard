@@ -1,5 +1,10 @@
 import time
 import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from durable_attachment import publish as publish_durable
 import redis # Or use pika for RabbitMQ, or just print for simplest version
 from data_simulator import PalletSimulator
 from scenarios.default_scenario import run_default_scenario
@@ -26,6 +31,8 @@ def main():
 
             # Get the current sensor data
             data_packet = pallet.update()
+
+            publish_durable(data_packet, "sensor.updated")
 
             # Publish the data to a channel for agents to listen to
             r.publish('sensor_data', json.dumps(data_packet))
